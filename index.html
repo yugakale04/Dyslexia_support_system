@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dyslexia Support Platform</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans">
+  <header class="text-center py-6 bg-white shadow-md">
+    <h1 class="text-4xl font-bold text-blue-500">Dyslexia Support Platform</h1>
+    <p class="text-gray-600">Tools to assist with reading, writing, and daily organization</p>
+  </header>
+
+  <main class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
+    <!-- Text to Speech -->
+    <section class="bg-white shadow-md rounded-2xl p-6">
+      <h2 class="text-xl font-semibold text-purple-600 mb-4 flex items-center">
+        <span class="mr-2">🔊</span> Text to Speech
+      </h2>
+      <textarea id="ttsInput" placeholder="Enter text here..." class="w-full border rounded p-2 h-32"></textarea>
+      <div class="mt-4 flex space-x-2">
+        <button onclick="speakText()" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">🔊 Speak</button>
+        
+      </div>
+    </section>
+
+    <!-- Speech to Text -->
+    <section class="bg-white shadow-md rounded-2xl p-6">
+      <h2 class="text-xl font-semibold text-blue-500 mb-4 flex items-center">
+        <span class="mr-2">🎤</span> Speech to Text
+      </h2>
+      <button onclick="recordSpeech()" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 mb-4">🎙️ Record Pronunciation</button>
+      <div class="bg-gray-100 p-4 rounded">
+        <p class="text-gray-700"><strong> The speech is:</strong></p>
+        <p id="sttOutput" class="mt-2 text-gray-800">Waiting for input...</p>
+      </div>
+    </section>
+
+    <!-- Smart Medicine Reminder -->
+    <section class="col-span-1 md:col-span-2 bg-white shadow-md rounded-2xl p-6">
+      <h2 class="text-xl font-semibold text-green-600 mb-4 flex items-center">
+        <span class="mr-2">💊</span> Smart Medicine Reminder
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <input type="text" id="medicineName" placeholder="Medicine Name" class="border p-2 rounded w-full" required>
+        <input type="time" id="medicineTime" class="border p-2 rounded w-full" required>
+        <button onclick="addReminder()" class="bg-emerald-600 text-white px-4 py-2 rounded hover:bg-emerald-700">➕ Add Reminder</button>
+      </div>
+      <div id="reminderList" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Reminders will be inserted here -->
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function speakText() {
+      const text = document.getElementById('ttsInput').value;
+      fetch('http://localhost:5000/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+    }
+
+    function stopSpeech() {
+      console.log("Stop not implemented in backend");
+    }
+
+    function recordSpeech() {
+      document.getElementById('sttOutput').textContent = "Listening...";
+      fetch('http://localhost:5000/listen')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('sttOutput').textContent = data.spoken || data.error;
+        })
+        .catch(err => {
+          document.getElementById('sttOutput').textContent = "Error: " + err.message;
+        });
+    }
+
+    function addReminder() {
+      const name = document.getElementById('medicineName').value;
+      const time = document.getElementById('medicineTime').value;
+      if (!name || !time) {
+        alert("Please enter both medicine name and time.");
+        return;
+      }
+      fetch('http://localhost:5000/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, time })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message || data.error);
+        if (!data.error) {
+          displayReminder({ name, time });
+        }
+      })
+      .catch(err => alert("Error: " + err.message));
+    }
+
+    function displayReminder(reminder) {
+      const reminderList = document.getElementById('reminderList');
+      const item = document.createElement('div');
+      item.className = "bg-green-100 border border-green-300 p-4 rounded-lg shadow-md text-green-900";
+      item.innerHTML = `<strong>💊 ${reminder.name}</strong><br>⏰ ${reminder.time}`;
+      reminderList.appendChild(item);
+    }
+  </script>
+</body>
+</html>

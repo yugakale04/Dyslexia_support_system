@@ -1,0 +1,10 @@
+flask
+flask-cors
+pyttsx3
+SpeechRecognition
+keyboard
+pyaudio
+plyer
+playsound==1.2.2
+gTTS
+
